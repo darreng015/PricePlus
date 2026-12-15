@@ -1,0 +1,12 @@
+0 verbose cli /usr/local/bin/node /usr/local/lib/node_modules/npm/bin/npm-cli.js
+1 info using npm@10.9.2
+2 info using node@v22.14.0
+3 silly config load:file:/usr/local/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/dg/Desktop/Priceplus/.npmrc
+5 silly config load:file:/Users/dg/.npmrc
+6 silly config load:file:/usr/local/etc/npmrc
+7 verbose title npm exec vite --host 0.0.0.0 --port 4173
+8 verbose argv "exec" "--" "vite" "--host" "0.0.0.0" "--port" "4173"
+9 verbose logfile logs-max:10 dir:/Users/dg/Desktop/Priceplus/.npm-cache/_logs/2026-08-21T21_24_58_270Z-
+10 verbose logfile /Users/dg/Desktop/Priceplus/.npm-cache/_logs/2026-08-21T21_24_58_270Z-debug-0.log
+11 silly logfile done cleaning log files

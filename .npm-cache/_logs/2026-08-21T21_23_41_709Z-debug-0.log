@@ -1,0 +1,34 @@
+0 verbose cli /usr/local/bin/node /usr/local/bin/npm
+1 info using npm@10.9.2
+2 info using node@v22.14.0
+3 silly config load:file:/usr/local/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/dg/Desktop/Priceplus/.npmrc
+5 silly config load:file:/Users/dg/.npmrc
+6 silly config load:file:/usr/local/etc/npmrc
+7 verbose title npm init
+8 verbose argv "init" "--yes"
+9 verbose logfile logs-max:10 dir:/Users/dg/Desktop/Priceplus/.npm-cache/_logs/2026-08-21T21_23_41_709Z-
+10 verbose logfile /Users/dg/Desktop/Priceplus/.npm-cache/_logs/2026-08-21T21_23_41_709Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly package data {
+12 silly package data   name: 'priceplus',
+12 silly package data   version: '1.0.0',
+12 silly package data   description: 'Chrome extension and web application to track prices of products in online marketplaces.',
+12 silly package data   main: 'index.js',
+12 silly package data   scripts: { test: 'echo "Error: no test specified" && exit 1' },
+12 silly package data   repository: {
+12 silly package data     type: 'git',
+12 silly package data     url: 'git+https://github.com/darreng015/PricePlus.git'
+12 silly package data   },
+12 silly package data   keywords: [],
+12 silly package data   author: '',
+12 silly package data   license: 'ISC',
+12 silly package data   bugs: { url: 'https://github.com/darreng015/PricePlus/issues' },
+12 silly package data   homepage: 'https://github.com/darreng015/PricePlus#readme'
+12 silly package data }
+13 verbose cwd /Users/dg/Desktop/Priceplus
+14 verbose os Darwin 24.4.0
+15 verbose node v22.14.0
+16 verbose npm  v10.9.2
+17 verbose exit 0
+18 info ok

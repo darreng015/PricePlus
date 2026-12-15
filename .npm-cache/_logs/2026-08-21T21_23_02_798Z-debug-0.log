@@ -1,0 +1,344 @@
+0 verbose cli /usr/local/bin/node /usr/local/bin/npm
+1 info using npm@10.9.2
+2 info using node@v22.14.0
+3 silly config load:file:/usr/local/lib/node_modules/npm/npmrc
+4 silly config load:file:/Users/dg/Desktop/Priceplus/.npmrc
+5 silly config load:file:/Users/dg/.npmrc
+6 silly config load:file:/usr/local/etc/npmrc
+7 verbose title npm create vite@latest . --template react-ts --force
+8 verbose argv "create" "vite@latest" "." "--" "--template" "react-ts" "--force"
+9 verbose logfile logs-max:10 dir:/Users/dg/Desktop/Priceplus/.npm-cache/_logs/2026-08-21T21_23_02_798Z-
+10 verbose logfile /Users/dg/Desktop/Priceplus/.npm-cache/_logs/2026-08-21T21_23_02_798Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 http fetch GET 200 https://registry.npmjs.org/create-vite 89ms (cache miss)
+14 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+15 http fetch GET 200 https://registry.npmjs.org/npm 256ms
+16 silly idealTree buildDeps
+17 silly fetch manifest create-vite@9.1.2
+18 silly packumentCache full:https://registry.npmjs.org/create-vite cache-miss
+19 http fetch GET 200 https://registry.npmjs.org/create-vite 54ms (cache miss)
+20 silly packumentCache full:https://registry.npmjs.org/create-vite set size:undefined disposed:false
+21 silly placeDep ROOT create-vite@9.1.2 OK for:  want: 9.1.2
+22 silly reify moves {}
+23 silly audit bulk request { 'create-vite': [ '9.1.2' ] }
+24 http cache create-vite@https://registry.npmjs.org/create-vite/-/create-vite-9.1.2.tgz 1ms (cache hit)
+25 silly tarball no local data for create-vite@https://registry.npmjs.org/create-vite/-/create-vite-9.1.2.tgz. Extracting by manifest.
+26 warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte-ts/.vscode/extensions.json'
+27 silly tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte-ts/.vscode/extensions.json' [Error: EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte-ts/.vscode/extensions.json'] {
+27 silly tar   errno: -1,
+27 silly tar   code: 'EPERM',
+27 silly tar   syscall: 'open',
+27 silly tar   path: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte-ts/.vscode/extensions.json',
+27 silly tar   entry: ReadEntry {
+27 silly tar     _events: [Object: null prototype] {},
+27 silly tar     _eventsCount: 0,
+27 silly tar     _maxListeners: undefined,
+27 silly tar     writable: false,
+27 silly tar     readable: false,
+27 silly tar     extended: null,
+27 silly tar     globalExtended: null,
+27 silly tar     header: Header {
+27 silly tar       cksumValid: true,
+27 silly tar       needPax: false,
+27 silly tar       nullBlock: false,
+27 silly tar       block: null,
+27 silly tar       path: 'package/template-svelte-ts/.vscode/extensions.json',
+27 silly tar       mode: 420,
+27 silly tar       uid: 0,
+27 silly tar       gid: 0,
+27 silly tar       size: 50,
+27 silly tar       mtime: 1985-10-26T08:15:00.000Z,
+27 silly tar       cksum: 8712,
+27 silly tar       linkpath: '',
+27 silly tar       uname: '',
+27 silly tar       gname: '',
+27 silly tar       devmaj: 0,
+27 silly tar       devmin: 0,
+27 silly tar       atime: null,
+27 silly tar       ctime: null,
+27 silly tar       [Symbol(type)]: '0'
+27 silly tar     },
+27 silly tar     startBlockSize: 512,
+27 silly tar     blockRemain: 0,
+27 silly tar     remain: 0,
+27 silly tar     type: 'File',
+27 silly tar     meta: false,
+27 silly tar     ignore: false,
+27 silly tar     path: 'template-svelte-ts/.vscode/extensions.json',
+27 silly tar     mode: 438,
+27 silly tar     uid: 0,
+27 silly tar     gid: 0,
+27 silly tar     uname: '',
+27 silly tar     gname: '',
+27 silly tar     size: 50,
+27 silly tar     mtime: 1985-10-26T08:15:00.000Z,
+27 silly tar     atime: null,
+27 silly tar     ctime: null,
+27 silly tar     linkpath: '',
+27 silly tar     absolute: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte-ts/.vscode/extensions.json',
+27 silly tar     [Symbol(shapeMode)]: false,
+27 silly tar     [Symbol(kCapture)]: false,
+27 silly tar     [Symbol(flowing)]: false,
+27 silly tar     [Symbol(paused)]: true,
+27 silly tar     [Symbol(pipes)]: [ [Pipe] ],
+27 silly tar     [Symbol(buffer)]: [],
+27 silly tar     [Symbol(objectMode)]: false,
+27 silly tar     [Symbol(encoding)]: null,
+27 silly tar     [Symbol(async)]: false,
+27 silly tar     [Symbol(decoder)]: null,
+27 silly tar     [Symbol(EOF)]: true,
+27 silly tar     [Symbol(emittedEnd)]: true,
+27 silly tar     [Symbol(emittingEnd)]: false,
+27 silly tar     [Symbol(closed)]: false,
+27 silly tar     [Symbol(emittedError)]: null,
+27 silly tar     [Symbol(bufferLength)]: 0,
+27 silly tar     [Symbol(destroyed)]: false,
+27 silly tar     [Symbol(signal)]: undefined,
+27 silly tar     [Symbol(aborted)]: false
+27 silly tar   },
+27 silly tar   cwd: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite',
+27 silly tar   tarCode: 'TAR_ENTRY_ERROR'
+27 silly tar }
+28 warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte/.vscode/extensions.json'
+29 silly tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte/.vscode/extensions.json' [Error: EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte/.vscode/extensions.json'] {
+29 silly tar   errno: -1,
+29 silly tar   code: 'EPERM',
+29 silly tar   syscall: 'open',
+29 silly tar   path: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte/.vscode/extensions.json',
+29 silly tar   entry: ReadEntry {
+29 silly tar     _events: [Object: null prototype] {},
+29 silly tar     _eventsCount: 0,
+29 silly tar     _maxListeners: undefined,
+29 silly tar     writable: false,
+29 silly tar     readable: false,
+29 silly tar     extended: null,
+29 silly tar     globalExtended: null,
+29 silly tar     header: Header {
+29 silly tar       cksumValid: true,
+29 silly tar       needPax: false,
+29 silly tar       nullBlock: false,
+29 silly tar       block: null,
+29 silly tar       path: 'package/template-svelte/.vscode/extensions.json',
+29 silly tar       mode: 420,
+29 silly tar       uid: 0,
+29 silly tar       gid: 0,
+29 silly tar       size: 50,
+29 silly tar       mtime: 1985-10-26T08:15:00.000Z,
+29 silly tar       cksum: 8436,
+29 silly tar       linkpath: '',
+29 silly tar       uname: '',
+29 silly tar       gname: '',
+29 silly tar       devmaj: 0,
+29 silly tar       devmin: 0,
+29 silly tar       atime: null,
+29 silly tar       ctime: null,
+29 silly tar       [Symbol(type)]: '0'
+29 silly tar     },
+29 silly tar     startBlockSize: 512,
+29 silly tar     blockRemain: 0,
+29 silly tar     remain: 0,
+29 silly tar     type: 'File',
+29 silly tar     meta: false,
+29 silly tar     ignore: false,
+29 silly tar     path: 'template-svelte/.vscode/extensions.json',
+29 silly tar     mode: 438,
+29 silly tar     uid: 0,
+29 silly tar     gid: 0,
+29 silly tar     uname: '',
+29 silly tar     gname: '',
+29 silly tar     size: 50,
+29 silly tar     mtime: 1985-10-26T08:15:00.000Z,
+29 silly tar     atime: null,
+29 silly tar     ctime: null,
+29 silly tar     linkpath: '',
+29 silly tar     absolute: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-svelte/.vscode/extensions.json',
+29 silly tar     [Symbol(shapeMode)]: false,
+29 silly tar     [Symbol(kCapture)]: false,
+29 silly tar     [Symbol(flowing)]: false,
+29 silly tar     [Symbol(paused)]: true,
+29 silly tar     [Symbol(pipes)]: [ [Pipe] ],
+29 silly tar     [Symbol(buffer)]: [],
+29 silly tar     [Symbol(objectMode)]: false,
+29 silly tar     [Symbol(encoding)]: null,
+29 silly tar     [Symbol(async)]: false,
+29 silly tar     [Symbol(decoder)]: null,
+29 silly tar     [Symbol(EOF)]: true,
+29 silly tar     [Symbol(emittedEnd)]: true,
+29 silly tar     [Symbol(emittingEnd)]: false,
+29 silly tar     [Symbol(closed)]: false,
+29 silly tar     [Symbol(emittedError)]: null,
+29 silly tar     [Symbol(bufferLength)]: 0,
+29 silly tar     [Symbol(destroyed)]: false,
+29 silly tar     [Symbol(signal)]: undefined,
+29 silly tar     [Symbol(aborted)]: false
+29 silly tar   },
+29 silly tar   cwd: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite',
+29 silly tar   tarCode: 'TAR_ENTRY_ERROR'
+29 silly tar }
+30 warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue-ts/.vscode/extensions.json'
+31 silly tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue-ts/.vscode/extensions.json' [Error: EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue-ts/.vscode/extensions.json'] {
+31 silly tar   errno: -1,
+31 silly tar   code: 'EPERM',
+31 silly tar   syscall: 'open',
+31 silly tar   path: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue-ts/.vscode/extensions.json',
+31 silly tar   entry: ReadEntry {
+31 silly tar     _events: [Object: null prototype] {},
+31 silly tar     _eventsCount: 0,
+31 silly tar     _maxListeners: undefined,
+31 silly tar     writable: false,
+31 silly tar     readable: false,
+31 silly tar     extended: null,
+31 silly tar     globalExtended: null,
+31 silly tar     header: Header {
+31 silly tar       cksumValid: true,
+31 silly tar       needPax: false,
+31 silly tar       nullBlock: false,
+31 silly tar       block: null,
+31 silly tar       path: 'package/template-vue-ts/.vscode/extensions.json',
+31 silly tar       mode: 420,
+31 silly tar       uid: 0,
+31 silly tar       gid: 0,
+31 silly tar       size: 39,
+31 silly tar       mtime: 1985-10-26T08:15:00.000Z,
+31 silly tar       cksum: 8392,
+31 silly tar       linkpath: '',
+31 silly tar       uname: '',
+31 silly tar       gname: '',
+31 silly tar       devmaj: 0,
+31 silly tar       devmin: 0,
+31 silly tar       atime: null,
+31 silly tar       ctime: null,
+31 silly tar       [Symbol(type)]: '0'
+31 silly tar     },
+31 silly tar     startBlockSize: 512,
+31 silly tar     blockRemain: 0,
+31 silly tar     remain: 0,
+31 silly tar     type: 'File',
+31 silly tar     meta: false,
+31 silly tar     ignore: false,
+31 silly tar     path: 'template-vue-ts/.vscode/extensions.json',
+31 silly tar     mode: 438,
+31 silly tar     uid: 0,
+31 silly tar     gid: 0,
+31 silly tar     uname: '',
+31 silly tar     gname: '',
+31 silly tar     size: 39,
+31 silly tar     mtime: 1985-10-26T08:15:00.000Z,
+31 silly tar     atime: null,
+31 silly tar     ctime: null,
+31 silly tar     linkpath: '',
+31 silly tar     absolute: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue-ts/.vscode/extensions.json',
+31 silly tar     [Symbol(shapeMode)]: false,
+31 silly tar     [Symbol(kCapture)]: false,
+31 silly tar     [Symbol(flowing)]: false,
+31 silly tar     [Symbol(paused)]: true,
+31 silly tar     [Symbol(pipes)]: [ [Pipe] ],
+31 silly tar     [Symbol(buffer)]: [],
+31 silly tar     [Symbol(objectMode)]: false,
+31 silly tar     [Symbol(encoding)]: null,
+31 silly tar     [Symbol(async)]: false,
+31 silly tar     [Symbol(decoder)]: null,
+31 silly tar     [Symbol(EOF)]: true,
+31 silly tar     [Symbol(emittedEnd)]: true,
+31 silly tar     [Symbol(emittingEnd)]: false,
+31 silly tar     [Symbol(closed)]: false,
+31 silly tar     [Symbol(emittedError)]: null,
+31 silly tar     [Symbol(bufferLength)]: 0,
+31 silly tar     [Symbol(destroyed)]: false,
+31 silly tar     [Symbol(signal)]: undefined,
+31 silly tar     [Symbol(aborted)]: false
+31 silly tar   },
+31 silly tar   cwd: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite',
+31 silly tar   tarCode: 'TAR_ENTRY_ERROR'
+31 silly tar }
+32 warn tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue/.vscode/extensions.json'
+33 silly tar TAR_ENTRY_ERROR EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue/.vscode/extensions.json' [Error: EPERM: operation not permitted, open '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue/.vscode/extensions.json'] {
+33 silly tar   errno: -1,
+33 silly tar   code: 'EPERM',
+33 silly tar   syscall: 'open',
+33 silly tar   path: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue/.vscode/extensions.json',
+33 silly tar   entry: ReadEntry {
+33 silly tar     _events: [Object: null prototype] {},
+33 silly tar     _eventsCount: 0,
+33 silly tar     _maxListeners: undefined,
+33 silly tar     writable: false,
+33 silly tar     readable: false,
+33 silly tar     extended: null,
+33 silly tar     globalExtended: null,
+33 silly tar     header: Header {
+33 silly tar       cksumValid: true,
+33 silly tar       needPax: false,
+33 silly tar       nullBlock: false,
+33 silly tar       block: null,
+33 silly tar       path: 'package/template-vue/.vscode/extensions.json',
+33 silly tar       mode: 420,
+33 silly tar       uid: 0,
+33 silly tar       gid: 0,
+33 silly tar       size: 39,
+33 silly tar       mtime: 1985-10-26T08:15:00.000Z,
+33 silly tar       cksum: 8116,
+33 silly tar       linkpath: '',
+33 silly tar       uname: '',
+33 silly tar       gname: '',
+33 silly tar       devmaj: 0,
+33 silly tar       devmin: 0,
+33 silly tar       atime: null,
+33 silly tar       ctime: null,
+33 silly tar       [Symbol(type)]: '0'
+33 silly tar     },
+33 silly tar     startBlockSize: 512,
+33 silly tar     blockRemain: 0,
+33 silly tar     remain: 0,
+33 silly tar     type: 'File',
+33 silly tar     meta: false,
+33 silly tar     ignore: false,
+33 silly tar     path: 'template-vue/.vscode/extensions.json',
+33 silly tar     mode: 438,
+33 silly tar     uid: 0,
+33 silly tar     gid: 0,
+33 silly tar     uname: '',
+33 silly tar     gname: '',
+33 silly tar     size: 39,
+33 silly tar     mtime: 1985-10-26T08:15:00.000Z,
+33 silly tar     atime: null,
+33 silly tar     ctime: null,
+33 silly tar     linkpath: '',
+33 silly tar     absolute: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite/template-vue/.vscode/extensions.json',
+33 silly tar     [Symbol(shapeMode)]: false,
+33 silly tar     [Symbol(kCapture)]: false,
+33 silly tar     [Symbol(flowing)]: false,
+33 silly tar     [Symbol(paused)]: true,
+33 silly tar     [Symbol(pipes)]: [ [Pipe] ],
+33 silly tar     [Symbol(buffer)]: [],
+33 silly tar     [Symbol(objectMode)]: false,
+33 silly tar     [Symbol(encoding)]: null,
+33 silly tar     [Symbol(async)]: false,
+33 silly tar     [Symbol(decoder)]: null,
+33 silly tar     [Symbol(EOF)]: true,
+33 silly tar     [Symbol(emittedEnd)]: true,
+33 silly tar     [Symbol(emittingEnd)]: false,
+33 silly tar     [Symbol(closed)]: false,
+33 silly tar     [Symbol(emittedError)]: null,
+33 silly tar     [Symbol(bufferLength)]: 0,
+33 silly tar     [Symbol(destroyed)]: false,
+33 silly tar     [Symbol(signal)]: undefined,
+33 silly tar     [Symbol(aborted)]: false
+33 silly tar   },
+33 silly tar   cwd: '/Users/dg/Desktop/Priceplus/.npm-cache/_npx/1415fee72ff6294b/node_modules/create-vite',
+33 silly tar   tarCode: 'TAR_ENTRY_ERROR'
+33 silly tar }
+34 http fetch GET 200 https://registry.npmjs.org/create-vite/-/create-vite-9.1.2.tgz 93ms (cache miss)
+35 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/security/advisories/bulk 134ms
+36 silly audit report {}
+37 verbose cwd /Users/dg/Desktop/Priceplus
+38 verbose os Darwin 24.4.0
+39 verbose node v22.14.0
+40 verbose npm  v10.9.2
+41 notice
+41 notice New [31mmajor[39m version of npm available! [31m10.9.2[39m -> [34m12.0.2[39m
+41 notice Changelog: [34mhttps://github.com/npm/cli/releases/tag/v12.0.2[39m
+41 notice To update run: [4mnpm install -g npm@12.0.2[24m
+41 notice  { force: true, [Symbol(proc-log.meta)]: true }
+42 verbose exit 0
+43 info ok
