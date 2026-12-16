@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { supabase } from './lib/supabase';
 
 type Product = {
   name: string;
@@ -350,15 +351,14 @@ function App() {
   useEffect(() => {
     const loadCatalog = async () => {
       try {
-        const [productsResponse, historyResponse] = await Promise.all([
-          fetch('/data/priceplus_products.csv'),
-          fetch('/data/priceplus_price_history.csv'),
-        ]);
+        const { data: productRows, error: productsError } = await supabase
+          .from('products')
+          .select('*')
+          .order('asin', { ascending: true });
 
-        const productsText = await productsResponse.text();
-        const historyText = await historyResponse.text();
+        if (productsError) throw productsError;
 
-        const parsedProducts = rowsToObjects(parseCsv(productsText)).map((row): CsvProduct => ({
+        const parsedProducts = (productRows ?? []).map((row): CsvProduct => ({
           asin: row.asin,
           title: row.title,
           brand: row.brand,
@@ -372,21 +372,38 @@ function App() {
           avgPrice180d: Number(row.avg_price_180d),
           rating: Number(row.rating),
           reviewCount: Number(row.review_count),
-          primeEligible: row.prime_eligible === 'True',
+          primeEligible: Boolean(row.prime_eligible),
           bestSellerRank: Number(row.best_seller_rank),
           url: row.url,
           firstTracked: row.first_tracked,
         }));
 
-        const parsedHistory = rowsToObjects(parseCsv(historyText)).map((row): CsvHistoryPoint => ({
-          asin: row.asin,
-          date: row.date,
-          price: Number(row.price),
-          availability: row.availability,
-          seller: row.seller,
-          onSale: row.on_sale === 'True',
-          discountPctVsList: Number(row.discount_pct_vs_list),
-        }));
+        const parsedHistory: CsvHistoryPoint[] = [];
+        const pageSize = 1000;
+
+        for (let from = 0; ; from += pageSize) {
+          const { data: historyRows, error: historyError } = await supabase
+            .from('price_history')
+            .select('*')
+            .order('asin', { ascending: true })
+            .order('date', { ascending: true })
+            .range(from, from + pageSize - 1);
+
+          if (historyError) throw historyError;
+          if (!historyRows || historyRows.length === 0) break;
+
+          parsedHistory.push(...historyRows.map((row): CsvHistoryPoint => ({
+            asin: row.asin,
+            date: row.date,
+            price: Number(row.price),
+            availability: row.availability,
+            seller: row.seller,
+            onSale: Boolean(row.on_sale),
+            discountPctVsList: Number(row.discount_pct_vs_list),
+          })));
+
+          if (historyRows.length < pageSize) break;
+        }
 
         const groupedHistory: Record<string, CsvHistoryPoint[]> = {};
         parsedHistory.forEach((point) => {
@@ -401,8 +418,8 @@ function App() {
           .slice(0, 5)
           .map((product): WatchlistItem => {
             const history = historyPointsFromCsv(groupedHistory[product.asin] ?? []);
-
             const difference = product.currentPrice - product.avgPrice180d;
+
             return {
               id: Number(product.asin.replace(/[^0-9]/g, '')) || product.bestSellerRank,
               name: product.title,
@@ -420,7 +437,7 @@ function App() {
           setSelectedProductId(hotItems[0].id);
         }
       } catch (error) {
-        console.error('Unable to load PricePlus CSV data:', error);
+        console.error('Unable to load PricePlus data from Supabase:', error);
       }
     };
 

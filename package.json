@@ -22,6 +22,7 @@
   },
   "homepage": "https://github.com/darreng015/PricePlus#readme",
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
