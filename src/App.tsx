@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 type Product = {
   name: string;
@@ -14,6 +14,7 @@ type Product = {
 type HistoryPoint = {
   month: string;
   value: number;
+  date?: string;
 };
 
 type WatchlistItem = {
@@ -35,6 +36,36 @@ type AlertItem = {
   channel: string;
   status: 'Active' | 'Paused';
   lastChecked: string;
+};
+
+type CsvProduct = {
+  asin: string;
+  title: string;
+  brand: string;
+  category: string;
+  productType: string;
+  color: string;
+  listPrice: number;
+  currentPrice: number;
+  lowestPrice180d: number;
+  highestPrice180d: number;
+  avgPrice180d: number;
+  rating: number;
+  reviewCount: number;
+  primeEligible: boolean;
+  bestSellerRank: number;
+  url: string;
+  firstTracked: string;
+};
+
+type CsvHistoryPoint = {
+  asin: string;
+  date: string;
+  price: number;
+  availability: string;
+  seller: string;
+  onSale: boolean;
+  discountPctVsList: number;
 };
 
 const products: Product[] = [
@@ -179,6 +210,55 @@ const statCards = [
   { label: 'Best deal', value: '67%', change: 'vs. usual price' },
 ];
 
+const parseCsv = (csvText: string): string[][] => {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let insideQuotes = false;
+
+  for (let index = 0; index < csvText.length; index += 1) {
+    const character = csvText[index];
+    const nextCharacter = csvText[index + 1];
+
+    if (character === '"' && insideQuotes && nextCharacter === '"') {
+      field += '"';
+      index += 1;
+    } else if (character === '"') {
+      insideQuotes = !insideQuotes;
+    } else if (character === ',' && !insideQuotes) {
+      row.push(field);
+      field = '';
+    } else if ((character === '\n' || character === '\r') && !insideQuotes) {
+      if (character === '\r' && nextCharacter === '\n') {
+        index += 1;
+      }
+      row.push(field);
+      if (row.some((value) => value.trim() !== '')) {
+        rows.push(row);
+      }
+      row = [];
+      field = '';
+    } else {
+      field += character;
+    }
+  }
+
+  row.push(field);
+  if (row.some((value) => value.trim() !== '')) {
+    rows.push(row);
+  }
+
+  return rows;
+};
+
+const rowsToObjects = (rows: string[][]): Record<string, string>[] => {
+  if (rows.length < 2) return [];
+  const headers = rows[0].map((header) => header.trim());
+  return rows.slice(1).map((row) =>
+    Object.fromEntries(headers.map((header, index) => [header, (row[index] ?? '').trim()])),
+  );
+};
+
 const formatProductName = (value: string) =>
   value
     .split(/[-_\s]+/)
@@ -195,6 +275,16 @@ const createHistoryFromPrice = (price: number): HistoryPoint[] => {
     value: Number((price * multipliers[index]).toFixed(2)),
   }));
 };
+
+const historyPointsFromCsv = (points: CsvHistoryPoint[]): HistoryPoint[] =>
+  points.map((point) => ({
+    month: new Date(`${point.date}T00:00:00`).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    }),
+    date: point.date,
+    value: point.price,
+  }));
 
 const detectProductFromUrl = (rawUrl: string): WatchlistItem | null => {
   const trimmedUrl = rawUrl.trim();
@@ -224,7 +314,7 @@ const detectProductFromUrl = (rawUrl: string): WatchlistItem | null => {
     };
 
     const fallbackStore = Object.entries(storeMap).find(([key]) => hostname.includes(key))?.[1] ?? 'Marketplace';
-    const productCandidate = segments.at(-1) ?? 'featured-product';
+    const productCandidate = segments[segments.length - 1] ?? 'featured-product';
     const generatedName = formatProductName(productCandidate || 'Featured product');
     const priceSeed = hostname.length + (segments.length > 0 ? segments.join('').length : 0);
     const price = Number((Math.max(59, (priceSeed % 320) + 119.99)).toFixed(2));
@@ -251,6 +341,91 @@ function App() {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [urlInput, setUrlInput] = useState('');
   const [detectedItem, setDetectedItem] = useState<WatchlistItem | null>(null);
+  const [catalog, setCatalog] = useState<CsvProduct[]>([]);
+  const [historyByAsin, setHistoryByAsin] = useState<Record<string, CsvHistoryPoint[]>>({});
+  const [searchQuery, setSearchQuery] = useState('');
+  const [historyRange, setHistoryRange] = useState<'3M' | '6M' | '1Y'>('6M');
+  const [hoveredHistoryPoint, setHoveredHistoryPoint] = useState<{ index: number; x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const loadCatalog = async () => {
+      try {
+        const [productsResponse, historyResponse] = await Promise.all([
+          fetch('/data/priceplus_products.csv'),
+          fetch('/data/priceplus_price_history.csv'),
+        ]);
+
+        const productsText = await productsResponse.text();
+        const historyText = await historyResponse.text();
+
+        const parsedProducts = rowsToObjects(parseCsv(productsText)).map((row): CsvProduct => ({
+          asin: row.asin,
+          title: row.title,
+          brand: row.brand,
+          category: row.category,
+          productType: row.product_type,
+          color: row.color,
+          listPrice: Number(row.list_price),
+          currentPrice: Number(row.current_price),
+          lowestPrice180d: Number(row.lowest_price_180d),
+          highestPrice180d: Number(row.highest_price_180d),
+          avgPrice180d: Number(row.avg_price_180d),
+          rating: Number(row.rating),
+          reviewCount: Number(row.review_count),
+          primeEligible: row.prime_eligible === 'True',
+          bestSellerRank: Number(row.best_seller_rank),
+          url: row.url,
+          firstTracked: row.first_tracked,
+        }));
+
+        const parsedHistory = rowsToObjects(parseCsv(historyText)).map((row): CsvHistoryPoint => ({
+          asin: row.asin,
+          date: row.date,
+          price: Number(row.price),
+          availability: row.availability,
+          seller: row.seller,
+          onSale: row.on_sale === 'True',
+          discountPctVsList: Number(row.discount_pct_vs_list),
+        }));
+
+        const groupedHistory: Record<string, CsvHistoryPoint[]> = {};
+        parsedHistory.forEach((point) => {
+          (groupedHistory[point.asin] ??= []).push(point);
+        });
+
+        setCatalog(parsedProducts);
+        setHistoryByAsin(groupedHistory);
+
+        const hotItems = [...parsedProducts]
+          .sort((a, b) => (b.listPrice - b.currentPrice) - (a.listPrice - a.currentPrice))
+          .slice(0, 5)
+          .map((product): WatchlistItem => {
+            const history = historyPointsFromCsv(groupedHistory[product.asin] ?? []);
+
+            const difference = product.currentPrice - product.avgPrice180d;
+            return {
+              id: Number(product.asin.replace(/[^0-9]/g, '')) || product.bestSellerRank,
+              name: product.title,
+              store: 'Amazon (synthetic)',
+              price: product.currentPrice,
+              target: product.lowestPrice180d,
+              trend: `${difference <= 0 ? '↓' : '↑'} $${Math.abs(difference).toFixed(2)}`,
+              status: product.currentPrice <= product.lowestPrice180d ? 'Lowest price' : 'Watching',
+              history: history.length >= 2 ? history : createHistoryFromPrice(product.currentPrice),
+            };
+          });
+
+        if (hotItems.length > 0) {
+          setWatchlist(hotItems);
+          setSelectedProductId(hotItems[0].id);
+        }
+      } catch (error) {
+        console.error('Unable to load PricePlus CSV data:', error);
+      }
+    };
+
+    void loadCatalog();
+  }, []);
 
   const openAddModal = () => {
     setUrlInput('');
@@ -265,8 +440,58 @@ function App() {
   };
 
   const handleProductDetection = () => {
-    const parsedProduct = detectProductFromUrl(urlInput);
-    setDetectedItem(parsedProduct);
+    const query = urlInput.trim().toLowerCase();
+    const match = catalog.find((product) =>
+      product.url.toLowerCase() === query
+      || product.url.toLowerCase().includes(query)
+      || product.asin.toLowerCase() === query
+      || product.title.toLowerCase().includes(query),
+    );
+
+    if (!match) {
+      setDetectedItem(null);
+      return;
+    }
+
+    const points = historyPointsFromCsv(historyByAsin[match.asin] ?? []);
+
+    setDetectedItem({
+      id: match.bestSellerRank,
+      name: match.title,
+      store: 'Amazon (synthetic)',
+      price: match.currentPrice,
+      target: match.lowestPrice180d,
+      trend: match.currentPrice <= match.avgPrice180d
+        ? `↓ $${(match.avgPrice180d - match.currentPrice).toFixed(2)}`
+        : `↑ $${(match.currentPrice - match.avgPrice180d).toFixed(2)}`,
+      status: match.currentPrice <= match.lowestPrice180d ? 'Lowest price' : 'Watching',
+      history: points.length >= 2 ? points : createHistoryFromPrice(match.currentPrice),
+    });
+  };
+
+  const handleAddCatalogProduct = (product: CsvProduct) => {
+    const points = historyPointsFromCsv(historyByAsin[product.asin] ?? []);
+
+    const item: WatchlistItem = {
+      id: product.bestSellerRank,
+      name: product.title,
+      store: 'Amazon (synthetic)',
+      price: product.currentPrice,
+      target: product.lowestPrice180d,
+      trend: product.currentPrice <= product.avgPrice180d
+        ? `↓ $${(product.avgPrice180d - product.currentPrice).toFixed(2)}`
+        : `↑ $${(product.currentPrice - product.avgPrice180d).toFixed(2)}`,
+      status: product.currentPrice <= product.lowestPrice180d ? 'Lowest price' : 'Watching',
+      history: points.length >= 2 ? points : createHistoryFromPrice(product.currentPrice),
+    };
+
+    setWatchlist((currentItems) => {
+      const alreadyAdded = currentItems.some((current) => current.name === item.name);
+      return alreadyAdded ? currentItems : [item, ...currentItems];
+    });
+    setSelectedProductId(item.id);
+    setSearchQuery('');
+    setActiveTab('price-history');
   };
 
   const handleSaveDetectedItem = () => {
@@ -290,24 +515,43 @@ function App() {
     [selectedProductId, watchlist],
   );
 
-  const historyPoints = selectedProduct.history;
+  const normalizedSearch = searchQuery.trim().toLowerCase();
+  const searchMatches = normalizedSearch
+    ? catalog.filter((product) =>
+        [product.title, product.brand, product.category, product.productType, product.asin]
+          .some((value) => value.toLowerCase().includes(normalizedSearch)),
+      ).slice(0, 12)
+    : [];
+
+  const historyPoints = useMemo(() => {
+    const requestedDays = historyRange === '3M' ? 90 : historyRange === '6M' ? 180 : Number.POSITIVE_INFINITY;
+    return selectedProduct.history.length > requestedDays
+      ? selectedProduct.history.slice(-requestedDays)
+      : selectedProduct.history;
+  }, [historyRange, selectedProduct]);
+
   const chartWidth = 620;
   const chartHeight = 220;
   const padding = 24;
   const values = historyPoints.map((point) => point.value);
-  const minValue = Math.min(...values);
-  const maxValue = Math.max(...values);
+  const minValue = values.length > 0 ? Math.min(...values) : 0;
+  const maxValue = values.length > 0 ? Math.max(...values) : 1;
   const range = maxValue - minValue || 1;
 
   const points = historyPoints
     .map((point, index) => {
-      const x = padding + (index * (chartWidth - padding * 2)) / (historyPoints.length - 1);
+      const divisor = Math.max(historyPoints.length - 1, 1);
+      const x = padding + (index * (chartWidth - padding * 2)) / divisor;
       const y = chartHeight - padding - ((point.value - minValue) / range) * (chartHeight - padding * 2);
       return `${x},${y}`;
     })
     .join(' ');
 
   const areaPoints = `${points} ${chartWidth - padding},${chartHeight - padding} ${padding},${chartHeight - padding}`;
+
+  useEffect(() => {
+    setHoveredHistoryPoint(null);
+  }, [historyRange, selectedProductId]);
 
   return (
     <div className="page-shell">
@@ -373,36 +617,72 @@ function App() {
             </header>
 
             <div className="watchlist-toolbar">
-              <div className="search-box">Search items...</div>
+              <input
+                className="search-box"
+                type="search"
+                placeholder="Search the 75-item catalog..."
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                aria-label="Search catalog"
+              />
               <button className="ghost-btn">Filters</button>
             </div>
 
             <div className="watchlist-list">
-              {watchlist.map((item) => (
-                <article
-                  key={item.id}
-                  className="watchlist-card"
-                  onClick={() => {
-                    setSelectedProductId(item.id);
-                    setActiveTab('price-history');
-                  }}
-                >
-                  <div className="watchlist-image">{item.name.charAt(0)}</div>
-                  <div className="watchlist-meta">
-                    <div className="watchlist-header-row">
-                      <h3>{item.name}</h3>
-                      <span className="status-pill">{item.status}</span>
+              {normalizedSearch ? (
+                searchMatches.length > 0 ? (
+                  searchMatches.map((product) => (
+                    <article
+                      key={product.asin}
+                      className="watchlist-card catalog-search-card"
+                      onClick={() => handleAddCatalogProduct(product)}
+                    >
+                      <div className="watchlist-image">{product.brand.charAt(0)}</div>
+                      <div className="watchlist-meta">
+                        <div className="watchlist-header-row">
+                          <h3>{product.title}</h3>
+                          <span className="status-pill">{product.category}</span>
+                        </div>
+                        <p>
+                          {product.brand} • {product.productType} • {product.asin}
+                        </p>
+                      </div>
+                      <div className="watchlist-pricing">
+                        <strong>${product.currentPrice.toFixed(2)}</strong>
+                        <span>{product.primeEligible ? 'Prime eligible' : 'Standard shipping'}</span>
+                      </div>
+                    </article>
+                  ))
+                ) : (
+                  <div className="panel empty-search">No matching synthetic catalog items found.</div>
+                )
+              ) : (
+                watchlist.map((item) => (
+                  <article
+                    key={item.id}
+                    className="watchlist-card"
+                    onClick={() => {
+                      setSelectedProductId(item.id);
+                      setActiveTab('price-history');
+                    }}
+                  >
+                    <div className="watchlist-image">{item.name.charAt(0)}</div>
+                    <div className="watchlist-meta">
+                      <div className="watchlist-header-row">
+                        <h3>{item.name}</h3>
+                        <span className="status-pill">{item.status}</span>
+                      </div>
+                      <p>
+                        {item.store} • target ${item.target.toFixed(2)}
+                      </p>
                     </div>
-                    <p>
-                      {item.store} • target ${item.target.toFixed(2)}
-                    </p>
-                  </div>
-                  <div className="watchlist-pricing">
-                    <strong>${item.price.toFixed(2)}</strong>
-                    <span>{item.trend}</span>
-                  </div>
-                </article>
-              ))}
+                    <div className="watchlist-pricing">
+                      <strong>${item.price.toFixed(2)}</strong>
+                      <span>{item.trend}</span>
+                    </div>
+                  </article>
+                ))
+              )}
             </div>
           </div>
         ) : activeTab === 'price-history' ? (
@@ -449,9 +729,18 @@ function App() {
                 </div>
 
                 <div className="chart-range">
-                  <button className="range-chip active">3M</button>
-                  <button className="range-chip">6M</button>
-                  <button className="range-chip">1Y</button>
+                  {(['3M', '6M', '1Y'] as const).map((rangeOption) => (
+                    <button
+                      key={rangeOption}
+                      className={`range-chip ${historyRange === rangeOption ? 'active' : ''}`}
+                      onClick={() => setHistoryRange(rangeOption)}
+                    >
+                      {rangeOption}
+                    </button>
+                  ))}
+                  <span className="history-availability">
+                    {historyPoints.length} day{historyPoints.length === 1 ? '' : 's'} shown
+                  </span>
                 </div>
 
                 <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="history-chart" role="img" aria-label={`${selectedProduct.name} price history chart`}>
@@ -461,19 +750,74 @@ function App() {
                       <stop offset="100%" stopColor="rgba(110,231,183,0.04)" />
                     </linearGradient>
                   </defs>
+                  {Array.from({ length: 5 }, (_, index) => {
+                    const y = padding + (index * (chartHeight - padding * 2)) / 4;
+                    const tickValue = maxValue - (index * range) / 4;
+                    return (
+                      <g key={`y-axis-${index}`}>
+                        <line x1={padding} x2={chartWidth - padding} y1={y} y2={y} stroke="rgba(148,163,184,0.10)" strokeWidth="1" />
+                        <text x={padding - 8} y={y + 4} textAnchor="end" fill="#9eb4d1" fontSize="10">
+                          ${tickValue.toFixed(0)}
+                        </text>
+                      </g>
+                    );
+                  })}
                   <polygon points={areaPoints} fill="url(#lineFill)" />
                   <polyline points={points} fill="none" stroke="#6ee7b7" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
                   {historyPoints.map((point, index) => {
-                    const x = padding + (index * (chartWidth - padding * 2)) / (historyPoints.length - 1);
+                    const divisor = Math.max(historyPoints.length - 1, 1);
+                    const x = padding + (index * (chartWidth - padding * 2)) / divisor;
                     const y = chartHeight - padding - ((point.value - minValue) / range) * (chartHeight - padding * 2);
-                    return <circle key={point.month} cx={x} cy={y} r="5" fill="#7c3aed" />;
+                    const showVisiblePoint = historyPoints.length <= 30 || index % 30 === 0 || index === historyPoints.length - 1;
+
+                    return (
+                      <g key={`${point.date ?? point.month}-${index}`}>
+                        {showVisiblePoint && <circle cx={x} cy={y} r="5" fill="#7c3aed" pointerEvents="none" />}
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r="9"
+                          fill="transparent"
+                          tabIndex={0}
+                          role="button"
+                          aria-label={`${point.month}: $${point.value.toFixed(2)}`}
+                          onMouseEnter={() => setHoveredHistoryPoint({ index, x, y })}
+                          onMouseLeave={() => setHoveredHistoryPoint(null)}
+                          onFocus={() => setHoveredHistoryPoint({ index, x, y })}
+                          onBlur={() => setHoveredHistoryPoint(null)}
+                        />
+                      </g>
+                    );
                   })}
+
+                  {hoveredHistoryPoint && (() => {
+                    const point = historyPoints[hoveredHistoryPoint.index];
+                    if (!point) return null;
+                    const tooltipWidth = 118;
+                    const tooltipHeight = 48;
+                    const tooltipX = Math.max(padding, Math.min(chartWidth - padding - tooltipWidth, hoveredHistoryPoint.x - tooltipWidth / 2));
+                    const tooltipY = hoveredHistoryPoint.y - tooltipHeight - 12 < 4
+                      ? hoveredHistoryPoint.y + 12
+                      : hoveredHistoryPoint.y - tooltipHeight - 12;
+
+                    return (
+                      <g className="chart-tooltip" pointerEvents="none">
+                        <rect x={tooltipX} y={tooltipY} width={tooltipWidth} height={tooltipHeight} rx="8" fill="#101a2b" stroke="rgba(110,231,183,0.45)" />
+                        <text x={tooltipX + 10} y={tooltipY + 18} fill="#9eb4d1" fontSize="10">{point.month}</text>
+                        <text x={tooltipX + 10} y={tooltipY + 37} fill="#edf6ff" fontSize="13" fontWeight="700">${point.value.toFixed(2)}</text>
+                      </g>
+                    );
+                  })()}
                 </svg>
 
                 <div className="chart-labels">
-                  {historyPoints.map((point) => (
-                    <span key={point.month}>{point.month}</span>
-                  ))}
+                  {Array.from({ length: Math.min(6, historyPoints.length) }, (_, labelIndex) => {
+                    const pointIndex = historyPoints.length === 1
+                      ? 0
+                      : Math.round((labelIndex * (historyPoints.length - 1)) / (Math.min(6, historyPoints.length) - 1));
+                    const point = historyPoints[pointIndex];
+                    return <span key={`${point.date ?? point.month}-${pointIndex}`}>{point.month}</span>;
+                  })}
                 </div>
               </section>
             </div>
@@ -539,6 +883,31 @@ function App() {
               <button className="primary-btn" onClick={openAddModal}>Add watch item</button>
             </header>
 
+            <section className="home-search" aria-label="Search synthetic Amazon catalog">
+              <input
+                className="search-box"
+                type="search"
+                placeholder="Search products, brands, categories, or ASIN..."
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+              />
+              {normalizedSearch && (
+                <div className="home-search-results">
+                  {searchMatches.length > 0 ? searchMatches.slice(0, 5).map((product) => (
+                    <button
+                      type="button"
+                      key={product.asin}
+                      className="home-search-result"
+                      onClick={() => handleAddCatalogProduct(product)}
+                    >
+                      <span>{product.title}</span>
+                      <strong>${product.currentPrice.toFixed(2)}</strong>
+                    </button>
+                  )) : <p>No matching catalog items found.</p>}
+                </div>
+              )}
+            </section>
+
             <section className="stats-grid">
               {statCards.map((card) => (
                 <article key={card.label} className="stat-card">
@@ -558,28 +927,26 @@ function App() {
                   </button>
                 </div>
 
-                {products.map((product) => {
-                  const delta = product.currentPrice - product.previousPrice;
-                  const deltaAmount = delta < 0 ? `${Math.abs(delta).toFixed(2)}` : `+${Math.abs(delta).toFixed(2)}`;
-
-                  return (
-                    <article key={product.name} className="product-row">
-                      <div className="product-icon">{product.image}</div>
-                      <div className="product-copy">
-                        <h4>{product.name}</h4>
-                        <p>
-                          {product.store} • {product.availability}
-                        </p>
-                      </div>
-                      <div className="price-box">
-                        <strong>${product.currentPrice.toFixed(2)}</strong>
-                        <span className={product.trend === 'down' ? 'positive' : 'negative'}>
-                          {product.trend === 'down' ? '↓' : '↑'} ${deltaAmount}
-                        </span>
-                      </div>
-                    </article>
-                  );
-                })}
+                {watchlist.slice(0, 5).map((item) => (
+                  <article
+                    key={item.id}
+                    className="product-row"
+                    onClick={() => {
+                      setSelectedProductId(item.id);
+                      setActiveTab('price-history');
+                    }}
+                  >
+                    <div className="product-icon">{item.name.charAt(0)}</div>
+                    <div className="product-copy">
+                      <h4>{item.name}</h4>
+                      <p>{item.store} • {item.status}</p>
+                    </div>
+                    <div className="price-box">
+                      <strong>${item.price.toFixed(2)}</strong>
+                      <span className="positive">{item.trend}</span>
+                    </div>
+                  </article>
+                ))}
               </div>
 
               <div className="side-stack">
