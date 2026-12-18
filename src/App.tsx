@@ -1,16 +1,40 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from './lib/supabase';
 
-type Product = {
-  name: string;
-  store: string;
-  currentPrice: number;
-  previousPrice: number;
-  trend: 'up' | 'down';
-  image: string;
-  availability: string;
-  targetPrice: number;
-};
+/* Unused hardcoded product sample data kept for reference.
+const products: Product[] = [
+  {
+    name: 'Apple AirPods Pro 2',
+    store: 'Amazon',
+    currentPrice: 199.99,
+    previousPrice: 249.0,
+    trend: 'down',
+    image: '🎧',
+    availability: 'In stock',
+    targetPrice: 179.99,
+  },
+  {
+    name: 'Sony WH-1000XM5',
+    store: 'Best Buy',
+    currentPrice: 329.99,
+    previousPrice: 349.99,
+    trend: 'down',
+    image: '🎧',
+    availability: 'In stock',
+    targetPrice: 299.0,
+  },
+  {
+    name: 'Nintendo Switch OLED',
+    store: 'Target',
+    currentPrice: 299.0,
+    previousPrice: 289.0,
+    trend: 'up',
+    image: '🎮',
+    availability: 'Restocking soon',
+    targetPrice: 279.0,
+  },
+];
+*/
 
 type HistoryPoint = {
   month: string;
@@ -68,39 +92,6 @@ type CsvHistoryPoint = {
   onSale: boolean;
   discountPctVsList: number;
 };
-
-const products: Product[] = [
-  {
-    name: 'Apple AirPods Pro 2',
-    store: 'Amazon',
-    currentPrice: 199.99,
-    previousPrice: 249.0,
-    trend: 'down',
-    image: '🎧',
-    availability: 'In stock',
-    targetPrice: 179.99,
-  },
-  {
-    name: 'Sony WH-1000XM5',
-    store: 'Best Buy',
-    currentPrice: 329.99,
-    previousPrice: 349.99,
-    trend: 'down',
-    image: '🎧',
-    availability: 'In stock',
-    targetPrice: 299.0,
-  },
-  {
-    name: 'Nintendo Switch OLED',
-    store: 'Target',
-    currentPrice: 299.0,
-    previousPrice: 289.0,
-    trend: 'up',
-    image: '🎮',
-    availability: 'Restocking soon',
-    targetPrice: 279.0,
-  },
-];
 
 const watchlistItems: WatchlistItem[] = [
   {
@@ -211,62 +202,6 @@ const statCards = [
   { label: 'Best deal', value: '67%', change: 'vs. usual price' },
 ];
 
-const parseCsv = (csvText: string): string[][] => {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = '';
-  let insideQuotes = false;
-
-  for (let index = 0; index < csvText.length; index += 1) {
-    const character = csvText[index];
-    const nextCharacter = csvText[index + 1];
-
-    if (character === '"' && insideQuotes && nextCharacter === '"') {
-      field += '"';
-      index += 1;
-    } else if (character === '"') {
-      insideQuotes = !insideQuotes;
-    } else if (character === ',' && !insideQuotes) {
-      row.push(field);
-      field = '';
-    } else if ((character === '\n' || character === '\r') && !insideQuotes) {
-      if (character === '\r' && nextCharacter === '\n') {
-        index += 1;
-      }
-      row.push(field);
-      if (row.some((value) => value.trim() !== '')) {
-        rows.push(row);
-      }
-      row = [];
-      field = '';
-    } else {
-      field += character;
-    }
-  }
-
-  row.push(field);
-  if (row.some((value) => value.trim() !== '')) {
-    rows.push(row);
-  }
-
-  return rows;
-};
-
-const rowsToObjects = (rows: string[][]): Record<string, string>[] => {
-  if (rows.length < 2) return [];
-  const headers = rows[0].map((header) => header.trim());
-  return rows.slice(1).map((row) =>
-    Object.fromEntries(headers.map((header, index) => [header, (row[index] ?? '').trim()])),
-  );
-};
-
-const formatProductName = (value: string) =>
-  value
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(' ');
-
 const createHistoryFromPrice = (price: number): HistoryPoint[] => {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
   const multipliers = [0.82, 0.9, 0.96, 1.02, 0.97, 1];
@@ -286,6 +221,14 @@ const historyPointsFromCsv = (points: CsvHistoryPoint[]): HistoryPoint[] =>
     date: point.date,
     value: point.price,
   }));
+
+/* Legacy URL detection helpers kept for reference.
+const formatProductName = (value: string) =>
+  value
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
 
 const detectProductFromUrl = (rawUrl: string): WatchlistItem | null => {
   const trimmedUrl = rawUrl.trim();
@@ -334,6 +277,7 @@ const detectProductFromUrl = (rawUrl: string): WatchlistItem | null => {
     return null;
   }
 };
+*/
 
 function App() {
   const [activeTab, setActiveTab] = useState<'overview' | 'watchlist' | 'price-history' | 'saved-alerts'>('overview');
